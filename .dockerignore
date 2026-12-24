@@ -1,0 +1,8 @@
+.git
+**/.git
+**/node_modules
+quickstart/content
+quickstart/site/_site*
+quickstart/site/.cache
+quickstart/.env
+quickstart/site.json
