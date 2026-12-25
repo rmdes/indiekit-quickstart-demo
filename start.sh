@@ -17,8 +17,8 @@ if [[ ! -f /app/data/env.sh ]]; then
 export PASSWORD_SECRET=''
 ENV
 fi
-# The look and its colours: "blocks", "daybook" or "front".
-[[ -f /app/data/site.json ]] || echo '{ "theme": { "look": "blocks" } }' > /app/data/site.json
+# Colours and other theme settings, for all three looks.
+[[ -f /app/data/site.json ]] || echo '{ "theme": {} }' > /app/data/site.json
 [[ -f /app/data/.secret ]] || (umask 077; openssl rand -hex 32 > /app/data/.secret)
 
 source /app/data/env.sh
@@ -27,11 +27,15 @@ export SITE_URL="$CLOUDRON_APP_ORIGIN" PUBLICATION_URL="$CLOUDRON_APP_ORIGIN"
 export MONGO_URL="$CLOUDRON_MONGODB_URL"
 
 # Something to serve, and to answer the health check, until the first build.
-if [[ ! -L /app/data/site ]]; then
-    mkdir -p /app/data/releases/placeholder
-    echo '<!doctype html><meta http-equiv="refresh" content="5"><title>Building</title><p>Building the site…</p>' > /app/data/releases/placeholder/index.html
-    ln -s releases/placeholder /app/data/site
+if [[ ! -f /app/data/site/blocks/index.html ]]; then
+    mkdir -p /app/data/releases/placeholder/{blocks,daybook,front}
+    echo '<!doctype html><meta http-equiv="refresh" content="5"><title>Building</title><p>Building the site…</p>' \
+        | tee /app/data/releases/placeholder/{blocks,daybook,front}/index.html > /dev/null
+    ln -sfn releases/placeholder /app/data/site
 fi
+
+# Where nginx sends Indiekit's pages when asked for them on another look.
+echo "map \$server_port \$main { default \"$CLOUDRON_APP_ORIGIN\"; }" > /run/nginx/main.conf
 
 chown -R cloudron:cloudron /app/data /run/eleventy-cache
 exec /usr/bin/supervisord --nodaemon --configuration /app/pkg/supervisord.conf
