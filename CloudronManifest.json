@@ -4,10 +4,14 @@
   "author": "Ricardo Mendes",
   "description": "The indiekit-quickstart demo site: Indiekit and its Eleventy theme, with demo content.",
   "tagline": "See what the Indiekit quickstart gives you",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "upstreamVersion": "1.0.0-beta.32",
   "healthCheckPath": "/",
   "httpPort": 8000,
+  "httpPorts": {
+    "DAYBOOK_DOMAIN": { "title": "Daybook", "description": "The demo in the Daybook look", "containerPort": 8001, "defaultValue": "quickstart-daybook" },
+    "FRONT_DOMAIN": { "title": "Front page", "description": "The demo in the Front page look", "containerPort": 8002, "defaultValue": "quickstart-front" }
+  },
   "memoryLimit": 1610612736,
   "addons": { "localstorage": {}, "mongodb": {} },
   "manifestVersion": 2,
