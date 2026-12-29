@@ -16,10 +16,12 @@ LOOKS=("blocks=$SITE_URL")
 # What the quickstart does for DEMO=1: the demo's owner and responses, at this
 # address, with the colours from site.json.
 export THEME_SAMPLE_POSTS=demo SPEEDLIFY_OFFLINE=1 WEBMENTIONS_FIXTURE=/tmp/webmentions.json
+# Where the theme reads what the extras collect.
+export INDIEKIT_DATA_URL=http://127.0.0.1:3000
 export SITE_FIXTURE=demo/site.json,/app/data/site.json,/tmp/look.json
 
 build_look() { # <directory> <look> <address>
-    printf '{"url":"%s","indiekit":"%s","theme":{"look":"%s"}}\n' "$3" "$SITE_URL" "$2" > /tmp/look.json
+    printf '{"url":"%s","indiekit":"%s","theme":{"look":"%s"},"extras":["%s"]}\n' "$3" "$SITE_URL" "$2" "${EXTRAS//,/\",\"}" > /tmp/look.json
     sed "s|http://localhost:8080|$3|g" demo/webmentions.json > /tmp/webmentions.json
     npx @11ty/eleventy --quiet --output="$1" && [[ -s "$1/index.html" ]] \
         && node /app/pkg/switcher.mjs "$1" "$2" "${LOOKS[@]}"
@@ -44,6 +46,12 @@ build() {
 }
 
 build
+# What the extras show changes without a post: a second build once they had time
+# to collect something, then one every 15 minutes.
+NEXT=$((SECONDS + 90))
 while sleep 5; do
-    [[ -n "$(find "$CONTENT" -newer "$STAMP" -print -quit)" ]] && sleep 2 && build
+    if [[ -n "$(find "$CONTENT" -newer "$STAMP" -print -quit)" ]] && sleep 2 || ((SECONDS >= NEXT)); then
+        build
+        NEXT=$((SECONDS + 900))
+    fi
 done
