@@ -12,13 +12,13 @@ COPY quickstart/indiekit.config.js ./
 # The quickstart's extras, at its versions. Not youtube, which needs an API key,
 # nor webmention-sender: a demo has nothing to tell the sites its samples link to.
 # indiekit.config.js loads the plugins named in /app/code/extras.json.
-ENV EXTRAS=podroll,blogroll,rss,cv,github
+ENV EXTRAS=podroll,blogroll,rss,cv,github,conversations
 COPY quickstart/extras.json /tmp/extras.json
 RUN node -e ' \
   const all = JSON.parse(fs.readFileSync("/tmp/extras.json", "utf8")); \
   const chosen = process.env.EXTRAS.split(",").map((name) => [name, all[name]]); \
   fs.writeFileSync("extras.json", JSON.stringify(Object.fromEntries(chosen))); \
-  console.log(chosen.map(([, extra]) => `${extra.package}@${extra.version}`).join("\n"));' \
+  console.log(chosen.flatMap(([, extra]) => [extra, ...(extra.with ?? [])]).map((extra) => `${extra.package}@${extra.version}`).join("\n"));' \
   > /tmp/packages \
   && npm install --no-save --omit=dev --no-audit --no-fund --legacy-peer-deps $(cat /tmp/packages) \
   && npm cache clean --force

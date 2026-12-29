@@ -25,10 +25,11 @@ cloudron set-location --app demo.example.org -l demo.example.org \
   -s DAYBOOK_DOMAIN=daybook.example.org,FRONT_DOMAIN=front.example.org
 ```
 
-The quickstart's extras are on, at its versions: podroll, blogroll, rss, cv and
-github. `seed/` gives each something to show at the first start: a few public feeds
+The quickstart's extras are on, at its versions: podroll, blogroll, rss, cv, github and
+conversations. `seed/` gives each something to show at the first start: a few public feeds
 and the CV of the demo's owner. `/code/` shows the projects of `getindiekit`. Change
-them in Indiekit, or `GITHUB_USERNAME` in `env.sh`.
+them in Indiekit, or `GITHUB_USERNAME` in `env.sh`. `/interactions/` shows the theme's
+demo responses, not what the plugin collects.
 
 On the server, in `/app/data` (restart the app after a change):
 
