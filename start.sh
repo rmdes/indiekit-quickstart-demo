@@ -25,6 +25,10 @@ source /app/data/env.sh
 export SECRET="$(cat /app/data/.secret)"
 export SITE_URL="$CLOUDRON_APP_ORIGIN" PUBLICATION_URL="$CLOUDRON_APP_ORIGIN"
 export MONGO_URL="$CLOUDRON_MONGODB_URL"
+# Whose projects /code/ shows. env.sh can name another, or add a GITHUB_TOKEN.
+export GITHUB_USERNAME="${GITHUB_USERNAME:-getindiekit}"
+
+node /app/code/seed/seed.mjs || echo "seed: failed, the extras start empty"
 
 # Something to serve, and to answer the health check, until the first build.
 if [[ ! -f /app/data/site/blocks/index.html ]]; then
