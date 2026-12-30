@@ -6,6 +6,8 @@ set -u
 cd /app/code/site
 CONTENT=/app/data/content RELEASES=/app/data/releases LIVE=/app/data/site
 STAMP=/run/eleventy-cache/last-build
+# The responses the demo really received, shown with the sample ones.
+RECEIVED=/run/eleventy-cache/received.json
 
 # One build per look, each at its own address. Daybook and Front page have one
 # once their domain is set in Cloudron.
@@ -20,7 +22,8 @@ export SITE_FIXTURE=demo/site.json,/app/data/site.json,/tmp/look.json
 
 build_look() { # <directory> <look> <address>
     printf '{"url":"%s","indiekit":"%s","theme":{"look":"%s"}}\n' "$3" "$SITE_URL" "$2" > /tmp/look.json
-    sed "s|http://localhost:8080|$3|g" demo/webmentions.json > /tmp/webmentions.json
+    jq -s '.[0].children += .[1] | .[0]' demo/webmentions.json "$RECEIVED" \
+        | sed "s|http://localhost:8080|$3|g; s|\"wm-target\": \"$SITE_URL/|\"wm-target\": \"$3/|" > /tmp/webmentions.json
     npx @11ty/eleventy --quiet --output="$1" && [[ -s "$1/index.html" ]] \
         && node /app/pkg/switcher.mjs "$1" "$2" "${LOOKS[@]}"
 }
@@ -43,7 +46,20 @@ build() {
     fi
 }
 
+# Succeeds when what was received changed. Without an answer from Indiekit, it did not.
+received() {
+    curl -sf --max-time 10 "http://127.0.0.1:3000/conversations/api/responses?per-page=10000" \
+        | jq -eS '.children | arrays' > "$RECEIVED.new" && ! cmp -s "$RECEIVED.new" "$RECEIVED" \
+        && mv "$RECEIVED.new" "$RECEIVED"
+}
+
+[[ -s "$RECEIVED" ]] || echo '[]' > "$RECEIVED"
 build
+turn=0
 while sleep 5; do
-    [[ -n "$(find "$CONTENT" -newer "$STAMP" -print -quit)" ]] && sleep 2 && build
+    if [[ -n "$(find "$CONTENT" -newer "$STAMP" -print -quit)" ]]; then
+        sleep 2; build
+    elif (( ++turn % 12 == 0 )) && received; then
+        build
+    fi
 done

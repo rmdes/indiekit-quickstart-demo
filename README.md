@@ -28,10 +28,12 @@ cloudron set-location --app demo.example.org -l demo.example.org \
 The quickstart's extras are on, at its versions: podroll, blogroll, rss, cv, github and
 conversations. You can try them in Indiekit, but their pages on the site, and those of the
 plugins that need a key, show the theme's sample data (`demo/extras/` there).
+Replies and likes the demo really receives are shown with the sample ones: sign in at
+[webmention.io](https://webmention.io) with its address, and put the token in `env.sh`.
 
 On the server, in `/app/data` (restart the app after a change):
 
 - `site.json`: colours and other theme settings, for all three looks.
-- `env.sh`: the password hash. Make one at `/auth/new-password`. Without it,
-  nobody can sign in.
+- `env.sh`: the password hash, and the settings of every service, with where to get
+  them. Make the hash at `/auth/new-password`. Without it, nobody can sign in.
 - `content/`: the posts. The demo posts (`fixture-demo-*`) are replaced at every start.
