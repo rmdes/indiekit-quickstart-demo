@@ -39,7 +39,8 @@ RUN mkdir /app/code/demo-content \
     done \
  && rm -rf content/media .cache && ln -s /app/data/content/media content/media && ln -s /run/eleventy-cache .cache
 
-COPY start.sh build-loop.sh switcher.mjs nginx.conf supervisord.conf /app/pkg/
+COPY quickstart/.env.example quickstart/bootstrap.lib.mjs /app/pkg/
+COPY start.sh env-settings.mjs build-loop.sh switcher.mjs nginx.conf supervisord.conf /app/pkg/
 RUN chmod +x /app/pkg/*.sh
 ENV NODE_ENV=production
 CMD [ "/app/pkg/start.sh" ]

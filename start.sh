@@ -13,12 +13,14 @@ for d in $TYPES; do cp /app/code/demo-content/$d/* "/app/data/content/$d/" 2>/de
 
 if [[ ! -f /app/data/env.sh ]]; then
     cat > /app/data/env.sh <<'ENV'
-# Read at every start. Restart the app after a change.
+# Read at every start. Restart the app after a change. Write values between
+# single quotes. A service you leave empty stays off.
 # To sign in, open /auth/new-password on the site and paste the hash here,
 # between single quotes.
 export PASSWORD_SECRET=''
 ENV
 fi
+node /app/pkg/env-settings.mjs /app/data/env.sh /app/pkg/.env.example /app/code/extras.json
 # Colours and other theme settings, for all three looks.
 [[ -f /app/data/site.json ]] || echo '{ "theme": {} }' > /app/data/site.json
 [[ -f /app/data/.secret ]] || (umask 077; openssl rand -hex 32 > /app/data/.secret)
