@@ -25,9 +25,9 @@ cloudron set-location --app demo.example.org -l demo.example.org \
   -s DAYBOOK_DOMAIN=daybook.example.org,FRONT_DOMAIN=front.example.org
 ```
 
-The quickstart's extras are on, at its versions: podroll, blogroll, rss, cv, github and
-conversations. You can try them in Indiekit, but their pages on the site, and those of the
-plugins that need a key, show the theme's sample data (`demo/extras/` there).
+The quickstart's extras are on, at its versions: podroll, blogroll, rss, cv, github,
+conversations and webmention-sender. You can try them in Indiekit, but their pages on the
+site, and those of the plugins that need a key, show the theme's sample data (`demo/extras/` there).
 Replies and likes the demo really receives are shown with the sample ones: sign in at
 [webmention.io](https://webmention.io) with its address, and put the token in `env.sh`.
 

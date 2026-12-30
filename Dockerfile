@@ -9,10 +9,11 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY quickstart/indiekit.config.js ./
 
-# The quickstart's extras, at its versions. Not youtube, which needs an API key,
-# nor webmention-sender: a demo has nothing to tell the sites its samples link to.
+# The quickstart's extras, at its versions. Not youtube, which needs an API key.
+# webmention-sender only sends for posts written on the site: the samples are files,
+# which Indiekit does not know.
 # indiekit.config.js loads the plugins named in /app/code/extras.json.
-ENV EXTRAS=podroll,blogroll,rss,cv,github,conversations
+ENV EXTRAS=podroll,blogroll,rss,cv,github,conversations,webmention-sender
 COPY quickstart/extras.json /tmp/extras.json
 RUN node -e ' \
   const all = JSON.parse(fs.readFileSync("/tmp/extras.json", "utf8")); \
