@@ -26,14 +26,12 @@ cloudron set-location --app demo.example.org -l demo.example.org \
 ```
 
 The quickstart's extras are on, at its versions: podroll, blogroll, rss, cv, github and
-conversations. `seed/` gives each something to show at the first start: a few public feeds
-and the CV of the demo's owner. `/code/` shows the projects of `getindiekit`. Change
-them in Indiekit, or `GITHUB_USERNAME` in `env.sh`. `/interactions/` shows the theme's
-demo responses, not what the plugin collects.
+conversations. You can try them in Indiekit, but their pages on the site, and those of the
+plugins that need a key, show the theme's sample data (`demo/extras/` there).
 
 On the server, in `/app/data` (restart the app after a change):
 
 - `site.json`: colours and other theme settings, for all three looks.
 - `env.sh`: the password hash. Make one at `/auth/new-password`. Without it,
   nobody can sign in.
-- `content/`: the posts. Missing demo posts come back at every start.
+- `content/`: the posts. The demo posts (`fixture-demo-*`) are replaced at every start.

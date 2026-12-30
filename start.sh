@@ -6,8 +6,10 @@ TYPES="articles audio bookmarks events jams likes notes pages photos replies rep
 mkdir -p /app/data/releases /app/data/content/media /run/eleventy-cache /run/nginx
 for d in $TYPES; do mkdir -p "/app/data/content/$d"; done
 
-# Put back any demo post that is missing. Never overwrites one.
-for d in $TYPES; do cp -n /app/code/demo-content/$d/* "/app/data/content/$d/" 2>/dev/null || true; done
+# The demo posts of this version, in place of those of the one before. Posts
+# written on the site have other names and stay.
+rm -f /app/data/content/*/fixture-demo-*
+for d in $TYPES; do cp /app/code/demo-content/$d/* "/app/data/content/$d/" 2>/dev/null || true; done
 
 if [[ ! -f /app/data/env.sh ]]; then
     cat > /app/data/env.sh <<'ENV'
@@ -27,8 +29,6 @@ export SITE_URL="$CLOUDRON_APP_ORIGIN" PUBLICATION_URL="$CLOUDRON_APP_ORIGIN"
 export MONGO_URL="$CLOUDRON_MONGODB_URL"
 # Whose projects /code/ shows. env.sh can name another, or add a GITHUB_TOKEN.
 export GITHUB_USERNAME="${GITHUB_USERNAME:-getindiekit}"
-
-node /app/code/seed/seed.mjs || echo "seed: failed, the extras start empty"
 
 # Something to serve, and to answer the health check, until the first build.
 if [[ ! -f /app/data/site/blocks/index.html ]]; then

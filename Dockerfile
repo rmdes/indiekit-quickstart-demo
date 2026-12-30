@@ -22,7 +22,6 @@ RUN node -e ' \
   > /tmp/packages \
   && npm install --no-save --omit=dev --no-audit --no-fund --legacy-peer-deps $(cat /tmp/packages) \
   && npm cache clean --force
-COPY seed ./seed
 RUN ln -s /app/data/content content
 
 # The theme. Its tooling is all in devDependencies, so everything is installed.
