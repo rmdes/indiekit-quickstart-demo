@@ -6,8 +6,9 @@ set -u
 cd /app/code/site
 CONTENT=/app/data/content RELEASES=/app/data/releases LIVE=/app/data/site
 STAMP=/run/eleventy-cache/last-build
-# The responses the demo really received, shown with the sample ones.
-RECEIVED=/run/eleventy-cache/received.json
+# The responses the demo really received, shown with the sample ones. Kept over a
+# restart, or they would be gone until the second build.
+RECEIVED=/app/data/received.json
 
 # One build per look, each at its own address. Daybook and Front page have one
 # once their domain is set in Cloudron.
