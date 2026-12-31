@@ -26,8 +26,9 @@ cloudron set-location --app demo.example.org -l demo.example.org \
 ```
 
 The quickstart's extras are on, at its versions: podroll, blogroll, rss, cv, github,
-conversations and webmention-sender. You can try them in Indiekit, but their pages on the
-site, and those of the plugins that need a key, show the theme's sample data (`demo/extras/` there).
+conversations and webmention-sender. The page of a plugin shows what it has in Indiekit, at
+most 15 minutes later. While it has nothing, and for plugins that are not installed, the page
+shows the theme's sample data (`demo/extras/` there).
 Replies and likes the demo really receives are shown with the sample ones: sign in at
 [webmention.io](https://webmention.io) with its address, and put the token in `env.sh`.
 
