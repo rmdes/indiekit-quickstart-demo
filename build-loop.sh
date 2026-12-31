@@ -19,6 +19,8 @@ LOOKS=("blocks=$SITE_URL")
 # What the quickstart does for DEMO=1: the demo's owner, responses and plugin data,
 # at this address, with the colours from site.json.
 export THEME_SAMPLE_POSTS=demo SPEEDLIFY_OFFLINE=1 WEBMENTIONS_FIXTURE=/tmp/webmentions.json EXTRAS_FIXTURE=demo/extras
+# A plugin that has data of its own shows that instead.
+export INDIEKIT_DATA_URL=http://127.0.0.1:3000
 export SITE_FIXTURE=demo/site.json,/app/data/site.json,/tmp/look.json
 
 build_look() { # <directory> <look> <address>
@@ -54,13 +56,29 @@ received() {
         && mv "$RECEIVED.new" "$RECEIVED"
 }
 
+# Succeeds when the data of a plugin changed since the last time.
+PLUGINS=/run/eleventy-cache/plugins.sum
+changed() {
+    local path
+    for path in podrollapi/feed.json blogrollapi/feed.json rssapi/feed.json cv/data.json github/api/repos; do
+        curl -sf --max-time 20 "$INDIEKIT_DATA_URL/$path" || echo "$path: no answer"
+    done | sha1sum > "$PLUGINS.new"
+    ! cmp -s "$PLUGINS.new" "$PLUGINS" && mv "$PLUGINS.new" "$PLUGINS"
+}
+
 [[ -s "$RECEIVED" ]] || echo '[]' > "$RECEIVED"
+# Without Indiekit the first build would show sample data. The version before is
+# live meanwhile. After a minute, build anyway.
+for _ in $(seq 30); do curl -sf -o /dev/null --max-time 2 "$INDIEKIT_DATA_URL/session/login" && break; sleep 2; done
+changed || true
 build
 turn=0
 while sleep 5; do
     if [[ -n "$(find "$CONTENT" -newer "$STAMP" -print -quit)" ]]; then
         sleep 2; build
     elif (( ++turn % 12 == 0 )) && received; then
+        build
+    elif (( turn % 180 == 0 )) && changed; then
         build
     fi
 done
